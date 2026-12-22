@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────
+   TASARIM SİSTEMİ — renk, font ve boşlukları buradan değiştirin.
+   Tailwind sınıfları otomatik üretilir: bg-ink, text-gold, font-display …
+   ─────────────────────────────────────────────────────────── */
+@theme {
+  --color-ink: #0e0e0e;        /* zemin */
+  --color-surface: #171615;    /* kartlar, paneller */
+  --color-raised: #201e1c;     /* üstteki katman, input */
+  --color-bone: #f2eee8;       /* ana metin */
+  --color-smoke: #a19b92;      /* ikincil metin (AA kontrastlı) */
+  --color-dim: #8f897f;        /* pasif metin (AA kontrastlı) */
+  --color-gold: #c9a86a;       /* vurgu */
+  --color-gold-soft: #e2cb9b;
+  --color-line: rgb(242 238 232 / 0.09);
+  --color-danger: #e08a7b;
+
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --spacing-section: clamp(6rem, 14vw, 11rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    /* Yatay taşma telefonda görünümü uzaklaştırıp kaydırır; kökte kırp */
+    overflow-x: clip;
+    /* Lightbox kaydırmayı kilitleyince çubuk kaybolup sayfa genişliği zıplamasın */
+    scrollbar-gutter: stable;
+    background: var(--color-ink);
+    color: var(--color-bone);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Cormorant varsayılanı eski stil rakam; fiyat ve sayılar için düz rakam */
+    font-feature-settings: "lnum" 1;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Sabit navbar bölüm başlığını örtmesin */
+  section[id], [id="randevu-panel"] {
+    scroll-margin-top: 96px;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* Büyük serif başlıklar: büyüdükçe harf aralığı daralır */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(3.1rem, 9.2vw, 9.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+  /* Bölüm etiketi: büyük harf yerine küçük italik serif */
+  .kicker {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--color-gold);
+    letter-spacing: 0.01em;
+  }
+
+  /* Çizgi altı animasyonlu link */
+  .link-underline {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Maskeli satır: içindeki öğe aşağıdan kayarak gelir */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+}
+
+/* Film greni: sayfanın zemin dokusu. Üstte duran tam ekran bir katman her karede
+   yeniden birleştirildiği için kaydırmayı ~%25 yavaşlatıyordu; zeminde maliyeti yok. */
+body {
+  background-color: var(--color-ink);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 240px 240px;
+}
+
+/* Kaydırma sürerken hover/hit-test yok (bkz. AppProviders). Lenis tekerleği
+   window'dan dinlediği için kaydırma etkilenmez. */
+@media (hover: hover) {
+  html.is-scrolling body {
+    pointer-events: none;
+  }
+}
+
+/* Özel imleç (components/ui/Cursor.tsx): durum data-mode / data-visible ile gelir */
+.cursor-root {
+  opacity: 0;
+}
+.cursor-root[data-visible="true"] {
+  opacity: 1;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 300ms ease-out;
+}
+.cursor-root:not([data-mode="default"]) .cursor-dot {
+  transform: translate(-50%, -50%) scale(0);
+}
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%) scale(1);
+  border-color: rgb(242 238 232 / 0.45);
+  background-color: transparent;
+  transition:
+    transform 500ms var(--ease-out-expo),
+    background-color 500ms var(--ease-out-expo),
+    border-color 500ms var(--ease-out-expo);
+}
+.cursor-root[data-mode="hover"] .cursor-ring {
+  transform: translate(-50%, -50%) scale(1.6);
+}
+.cursor-root[data-mode="view"] .cursor-ring {
+  transform: translate(-50%, -50%) scale(2.6);
+  border-color: transparent;
+  background-color: rgb(242 238 232 / 0.92);
+}
+.cursor-label {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+.cursor-root[data-mode="view"] .cursor-label {
+  opacity: 1;
+}
+
+/* Özel imleç aktifken sistem imlecini gizle (yalnızca hassas işaretçide) */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button,
+  html.has-cursor [role="button"] {
+    cursor: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Yazılımsal çizim (Chrome'da donanım hızlandırma kapalı vb.; bkz. lib/perf.ts):
+   işlemcide her karede yeniden hesaplanan efektler kapanır, görünüm neredeyse aynı kalır. */
+html.lite .glass {
+  backdrop-filter: none !important;
+}
+html.lite body {
+  background-image: none;
+}
+html.lite [data-hero-img],
+html.lite [data-card-img],
+html.lite [data-word] {
+  will-change: auto;
+}
+/* Öne çıkanlar: sabitleme (pinType: transform) bölümü her karede kaydırıyor. Bölüm kendi
+   katmanında değilken içeriği her karede kök katmana yeniden boyanıyor, şerit karoları da
+   kesirli konum yüzünden baştan raster ediliyordu (~0.6 sn/kaydırma, 2 çekirdekte kareleri
+   ikiye katlıyordu). Bölüm + şerit (sınıfında zaten will-change var) ayrı katman: raster ~40x azaldı. */
+html.lite [data-featured] {
+  will-change: transform;
+}
+/* Footer Instagram şeridi kaydırmayla kesirli konumlara kayıyor; katmanı olmadan her karede
+   gri tonlamalı görselleriyle baştan raster ediliyordu (2 çekirdekte ~1.5 sn/kaydırma). */
+html.lite [data-strip] {
+  will-change: transform;
+}
+/* Filtre geçişi her karede filtreli yeniden raster ister; işlemcide renk anında gelsin. */
+html.lite [data-strip] img {
+  transition-property: opacity, transform;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none !important;
+    background: var(--color-surface) !important;
+  }
+}
+
+/* Hero kelimeleri JS gelene kadar maskenin altında bekler (titreme olmasın) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-init [data-word] {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(200%); }
+}
+
+/* Yatay kaydırma çubuğunu gizle (testimonial vb.) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
